@@ -1,232 +1,531 @@
-<!DOCTYPE html>
-<html lang="pl">
+<!doctype html>
+<html lang="pl" data-theme="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>KristeeL official website</title>
-    <link rel="icon" type="image/png" href="favicon.png">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            margin: 0;
-            padding: 60px 20px;
-            transition: background 0.3s, color 0.3s;
-            color: #f0f0f0;
-            background: #121212;
-        }
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KristeeL</title>
+<meta name="description" content="KristeeL — wszystkie linki w jednym miejscu.">
+<meta name="theme-color" content="#0a0a0a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230a0a0a'/%3E%3Ctext x='50' y='52' font-family='Helvetica,Arial,sans-serif' font-size='62' font-weight='700' fill='%23ffffff' text-anchor='middle' dominant-baseline='central'%3EK%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+  *,*::before,*::after{box-sizing:border-box}
 
-        body.day-mode { background: #e8f0fe; color: #333; }
-        body.night-mode { background: #121212; color: #f0f0f0; }
-        body.morning-mode { background: #FFF5CC; color: #333; }
-        body.evening-mode { background: #2c2c54; color: #f0f0f0; }
+  :root{
+    color-scheme:dark;
+    --bg:#0a0a0a;
+    --fg:#f3f3f3;
+    --muted:#8a8a8a;
+    --line:#242424;
+    --panel:#141414;
+  }
+  [data-theme="light"]{
+    color-scheme:light;
+    --bg:#ffffff;
+    --fg:#0a0a0a;
+    --muted:#6e6e6e;
+    --line:#e5e5e5;
+    --panel:#f5f5f5;
+  }
 
-        .title {
-            font-weight: 900;
-            font-size: 52px;
-            text-align: center;
-            margin-bottom: 50px;
-        }
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--fg);
+    font:16px/1.65 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Inter,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    transition:background .25s ease,color .25s ease;
+  }
+  a{color:inherit;text-decoration:none}
+  img{display:block;border:0}
+  ::selection{background:var(--fg);color:var(--bg)}
+  :focus-visible{outline:2px solid var(--fg);outline-offset:3px;border-radius:6px}
 
-        .main-container {
-            display: flex;
-            justify-content: center;
-            gap: 40px;
-            max-width: 1200px;
-            margin: auto;
-            align-items: flex-start;
-            flex-wrap: wrap;
-        }
+  .wrap{max-width:1040px;margin:0 auto;padding:88px 24px 48px;position:relative;z-index:1}
 
-        .video-column {
-            display: flex;
-            flex-direction: column;
-            gap: 25px;
-        }
+  /* ---------- tło: dopalający się popiół ---------- */
+  #ash{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
 
-        .section-title {
-            font-size: 26px;
-            font-weight: bold;
-            margin-bottom: 10px;
-        }
+  /* ---------- nagłówek ---------- */
+  header{padding-bottom:40px;border-bottom:1px solid var(--line)}
+  h1{margin:0;font-size:clamp(54px,9vw,96px);line-height:.92;letter-spacing:-.05em;font-weight:700}
+  .sub{color:var(--muted);max-width:48ch;margin:22px 0 0}
 
-        .video-container {
-            position: relative;
-            width: 100%;
-            max-width: 380px;
-            aspect-ratio: 16 / 9;
-            overflow: hidden;
-            border-radius: 12px;
-            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
-        }
+  /* ---------- siatka ---------- */
+  .grid{
+    display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,.85fr);
+    gap:72px;margin-top:56px;
+  }
+  @media (max-width:880px){
+    .grid{grid-template-columns:1fr;gap:48px}
+    .wrap{padding-top:56px}
+  }
 
-        .video-container iframe {
-            width: 100%;
-            height: 100%;
-            border: none;
-            border-radius: 12px;
-        }
+  h2{
+    margin:0 0 20px;
+    font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,monospace;
+    letter-spacing:.16em;text-transform:uppercase;color:var(--muted);
+  }
+  section[hidden]{display:none}
 
-        .links {
-            display: flex;
-            flex-direction: column;
-            gap: 18px;
-            max-width: 300px;
-        }
+  /* ---------- karty wideo ---------- */
+  .videos{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media (max-width:600px){.videos{grid-template-columns:1fr}}
 
-        a {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 12px;
-            padding: 14px 20px;
-            border-radius: 12px;
-            text-decoration: none;
-            font-size: 18px;
-            font-weight: bold;
-            color: white;
-            transition: transform 0.2s ease, opacity 0.2s ease;
-        }
+  .video{
+    display:flex;flex-direction:column;
+    border:1px solid var(--line);border-radius:14px;overflow:hidden;
+    background:var(--panel);
+    transition:border-color .25s ease,transform .25s ease;
+  }
+  .video:hover{border-color:var(--fg);transform:translateY(-3px)}
 
-        a:hover { transform: scale(1.05); opacity: 0.9; }
+  .thumb{position:relative;aspect-ratio:16/9;display:grid;place-items:center;overflow:hidden}
+  .thumb img{
+    position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;
+    filter:grayscale(1) contrast(1.05) brightness(.88);
+    transform:scale(1.02);
+    transition:filter .35s ease,transform .5s ease;
+  }
+  .video:hover .thumb img{filter:none;transform:scale(1.06)}
 
-        .yt { background: #FF0000; }
-        .tiktok { background: #1c1c1c; }
-        .x { background: #222222; }
-        .kick { background: #53fc18; color: #111; }
-        .discord { background: #5865F2; }
-        .tipply { background: #00c853; }
-        .steam-donate { background: #2a475e; }
-        .csfloat { background: #3cba54; }
+  .play{
+    width:44px;height:44px;border:1px solid var(--line);border-radius:50%;
+    display:grid;place-items:center;background:var(--bg);z-index:0;
+    transition:border-color .25s ease;
+  }
+  .play::after{
+    content:"";width:0;height:0;border-style:solid;border-width:6px 0 6px 10px;
+    border-color:transparent transparent transparent var(--muted);
+    margin-left:3px;transition:border-left-color .25s ease;
+  }
+  .video:hover .play{border-color:var(--fg)}
+  .video:hover .play::after{border-left-color:var(--fg)}
 
-        hr {
-            margin: 30px 0 15px;
-            border: none;
-            border-top: 2px solid rgba(255,255,255,0.1);
-        }
+  .caption{padding:13px 14px 14px;border-top:1px solid var(--line)}
+  .caption strong{
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
+    overflow:hidden;font-size:14px;font-weight:600;line-height:1.45;
+  }
+  .caption .row{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    margin-top:10px;
+    font:500 10px/1 ui-monospace,SFMono-Regular,Menlo,monospace;
+    letter-spacing:.09em;text-transform:uppercase;color:var(--muted);
+  }
 
-        body.day-mode hr { border-top: 2px solid rgba(0,0,0,0.1); }
-        body.morning-mode hr { border-top: 2px solid rgba(0,0,0,0.3); }
-        body.evening-mode hr { border-top: 2px solid rgba(255,255,255,0.3); }
+  .state{
+    grid-column:1/-1;padding:28px 0;color:var(--muted);font-size:14px;
+  }
 
-        .donate-text {
-            font-size: 16px;
-            font-weight: 500;
-            margin-bottom: 15px;
-        }
+  .more{
+    display:inline-flex;align-items:center;gap:10px;margin-top:18px;
+    font-size:13px;font-weight:500;color:var(--muted);
+    transition:color .2s ease;
+  }
+  .more:hover{color:var(--fg)}
+  .more svg{width:15px;height:15px;transition:transform .2s ease}
+  .more:hover svg{transform:translate(2px,-2px)}
 
-        .theme-toggle {
-            position: fixed;
-            top: 20px;
-            right: 20px;
-            border: none;
-            padding: 10px 14px;
-            border-radius: 8px;
-            cursor: pointer;
-            font-size: 14px;
-            z-index: 1000;
-        }
+  /* ---------- linki ---------- */
+  .links{display:flex;flex-direction:column}
+  .link{
+    display:grid;grid-template-columns:20px 1fr 16px;align-items:center;gap:14px;
+    padding:14px 12px;margin:0 -12px;border-radius:10px;
+    border-bottom:1px solid var(--line);
+    font-weight:500;transition:background .2s ease;
+  }
+  .link:last-of-type{border-bottom:0}
+  .link:hover{background:var(--panel)}
+  .link i{font-size:16px;color:var(--muted);transition:color .2s ease}
+  .link:hover i{color:var(--brand,var(--fg))}
 
-        @media(max-width: 900px) {
-            .main-container { flex-direction: column; align-items: center; }
-        }
-    </style>
+  /* kolory marek — tylko na hover */
+  .brand-yt{--brand:#ff0000}
+  .brand-tiktok{--brand:#fe2c55}
+  .brand-x{--brand:var(--fg)}
+  .brand-kick{--brand:#53fc18}
+  .brand-discord{--brand:#5865f2}
+  .brand-tipply{--brand:#00c853}
+  .brand-steam{--brand:#66c0f4}
+  .brand-csfloat{--brand:#3cba54}
+  .link .arrow{width:16px;height:16px;color:var(--muted);transition:color .2s ease,transform .2s ease}
+  .link:hover .arrow{color:var(--fg);transform:translate(2px,-2px)}
+
+  /* ---------- wsparcie ---------- */
+  .support{margin-top:44px;padding-top:32px;border-top:1px solid var(--line)}
+  .support p{color:var(--muted);font-size:14px;max-width:36ch;margin:0 0 18px}
+
+  .btn{
+    display:grid;grid-template-columns:18px 1fr auto;align-items:center;gap:14px;
+    padding:15px 17px;border:1px solid var(--line);border-radius:12px;
+    font-weight:600;font-size:14px;background:transparent;
+    transition:border-color .2s ease,background .2s ease,opacity .2s ease,color .2s ease;
+  }
+  .btn + .btn{margin-top:10px}
+  .btn:hover{border-color:var(--fg);background:var(--panel)}
+  .btn i{font-size:15px;transition:color .2s ease}
+  .btn:hover i{color:var(--brand,inherit)}
+  .btn .arr{color:var(--muted);transition:color .2s ease,transform .2s ease}
+  .btn:hover .arr{color:var(--fg);transform:translate(2px,-2px)}
+
+  .btn--solid{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+  .btn--solid:hover{background:var(--fg);opacity:.85}
+  .btn--solid .arr{color:inherit}
+
+  .btn--ghost{border-style:dashed;font-weight:500;font-size:13px;color:var(--muted)}
+  .btn--ghost:hover{color:var(--fg)}
+
+  footer{
+    margin-top:88px;padding-top:26px;border-top:1px solid var(--line);
+    font-size:13px;color:var(--muted);
+    display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  }
+
+  /* ---------- przełącznik motywu ---------- */
+  .theme{
+    position:fixed;top:20px;right:20px;z-index:10;
+    width:44px;height:44px;display:grid;place-items:center;
+    border:1px solid var(--line);border-radius:12px;
+    background:var(--bg);color:var(--fg);cursor:pointer;
+    transition:border-color .2s ease;
+  }
+  .theme:hover{border-color:var(--fg)}
+  .theme svg{width:18px;height:18px}
+  [data-theme="dark"] .i-sun,[data-theme="light"] .i-moon{display:none}
+
+  @media (prefers-reduced-motion:reduce){
+    *{transition:none!important}
+    .video:hover{transform:none}
+  }
+</style>
 </head>
+<body>
 
-<body class="night-mode">
+<canvas id="ash" aria-hidden="true"></canvas>
 
-<button class="theme-toggle" onclick="toggleTheme()">🌙 night</button>
+<button class="theme" id="theme" aria-label="Zmień motyw">
+  <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+  <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg>
+</button>
 
-<div class="title">KristeeL</div>
+<div class="wrap">
 
-<div class="main-container">
+  <header>
+    <h1>KristeeL</h1>
+    <p class="sub">Filmy, shorty i wszystkie linki w jednym miejscu. Gram na żywo i wrzucam to, co warto zobaczyć.</p>
+  </header>
 
-    <div class="video-column">
-        <div class="section-title">🔥 Polecane filmy</div>
-        <div class="video-container">
-            <iframe loading="lazy"
-                src="https://www.youtube.com/watch?v=ivT1gRgMPEA"
-                allowfullscreen></iframe>
+  <div class="grid">
+
+    <main>
+      <section id="videos-section">
+        <h2>Najnowsze z kanału</h2>
+        <div class="videos" id="videos" aria-live="polite">
+          <p class="state">Ładowanie…</p>
         </div>
-
-        <div class="section-title">🎬 Polecane shortsy</div>
-
-        <div class="video-container">
-            <iframe loading="lazy"
-                src="https://www.youtube.com/embed/r-dn5cuIBf8"
-                allowfullscreen></iframe>
-        </div>
-
-        <div class="video-container">
-            <iframe loading="lazy"
-                src="https://www.youtube.com/embed/W0ZDRQwchRw"
-                allowfullscreen></iframe>
-        </div>
-
-        <div class="video-container">
-            <iframe loading="lazy"
-                src="https://www.youtube.com/embed/kT6xTjqUBzw"
-                allowfullscreen></iframe>
-        </div>
-    </div>
-
-    <div class="links">
-        <a class="yt" href="https://www.youtube.com/@2KristeeL2" target="_blank" rel="noopener noreferrer">
-            <i class="fab fa-youtube"></i> YouTube
+        <a class="more" href="https://www.youtube.com/@2KristeeL2/videos" target="_blank" rel="noopener noreferrer">
+          Wszystkie filmy
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg>
         </a>
+      </section>
+    </main>
 
-        <a class="tiktok" href="https://www.tiktok.com/@2kristeel2" target="_blank" rel="noopener noreferrer">
-            <i class="fab fa-tiktok"></i> TikTok
+    <aside>
+      <h2>Linki</h2>
+      <div class="links">
+        <a class="link brand-yt" href="https://www.youtube.com/@2KristeeL2" target="_blank" rel="noopener noreferrer">
+          <i class="fa-brands fa-youtube" aria-hidden="true"></i>
+          <span>YouTube</span>
+          <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg>
         </a>
-
-        <a class="x" href="https://www.x.com/2KristeL2" target="_blank" rel="noopener noreferrer">
-            <i class="fab fa-x-twitter"></i> X (Twitter)
+        <a class="link brand-tiktok" href="https://www.tiktok.com/@2kristeel2" target="_blank" rel="noopener noreferrer">
+          <i class="fa-brands fa-tiktok" aria-hidden="true"></i>
+          <span>TikTok</span>
+          <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg>
         </a>
-
-        <a class="kick" href="https://kick.com/2kristelowski2" target="_blank" rel="noopener noreferrer">
-            <i class="fas fa-video"></i> Kick
+        <a class="link brand-x" href="https://www.x.com/2KristeL2" target="_blank" rel="noopener noreferrer">
+          <i class="fa-brands fa-x-twitter" aria-hidden="true"></i>
+          <span>X (Twitter)</span>
+          <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg>
         </a>
-
-        <a class="discord" href="https://discord.gg/4hAP6Td9tG" target="_blank" rel="noopener noreferrer">
-            <i class="fab fa-discord"></i> Discord
+        <a class="link brand-kick" href="https://kick.com/2kristelowski2" target="_blank" rel="noopener noreferrer">
+          <i class="fa-solid fa-video" aria-hidden="true"></i>
+          <span>Kick</span>
+          <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg>
         </a>
-
-        <hr>
-        <div class="donate-text">💖 Jeśli chcesz mnie wesprzeć, to poniżej znajdziesz opcje wysłania mi donate.</div>
-
-        <a class="tipply" href="https://tipply.pl/@KristeeL" target="_blank" rel="noopener noreferrer">
-            <i class="fas fa-donate"></i> Donate (Tipply)
+        <a class="link brand-discord" href="https://discord.gg/4hAP6Td9tG" target="_blank" rel="noopener noreferrer">
+          <i class="fa-brands fa-discord" aria-hidden="true"></i>
+          <span>Discord</span>
+          <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg>
         </a>
+      </div>
 
-        <a class="steam-donate" href="https://steamcommunity.com/tradeoffer/new/?partner=1271327686&token=SJXEnMFR" target="_blank" rel="noopener noreferrer">
-            <i class="fab fa-steam"></i> Donate Steam
+      <div class="support">
+        <p>Jeśli chcesz mnie wesprzeć, poniżej masz opcje wysłania mi trochę grosza ;)</p>
+
+        <a class="btn btn--solid brand-tipply" href="https://tipply.pl/@KristeeL" target="_blank" rel="noopener noreferrer">
+          <i class="fa-solid fa-donate" aria-hidden="true"></i>
+          <span>Donate — Tipply</span>
+          <span class="arr">↗</span>
         </a>
-
-        <hr>
-
-        <a class="csfloat" href="https://csfloat.com/stall/76561199231593414" target="_blank" rel="noopener noreferrer">
-            <img src="https://csfloat.com/favicon.ico" style="width:20px;height:20px;border-radius:4px;">
-            CSFloat
+        <a class="btn brand-steam" href="https://steamcommunity.com/tradeoffer/new/?partner=1271327686&amp;token=SJXEnMFR" target="_blank" rel="noopener noreferrer">
+          <i class="fa-brands fa-steam" aria-hidden="true"></i>
+          <span>Donate — Steam</span>
+          <span class="arr">↗</span>
         </a>
-    </div>
+        <a class="btn btn--ghost brand-csfloat" href="https://csfloat.com/stall/76561199231593414" target="_blank" rel="noopener noreferrer">
+          <i class="fa-solid fa-coins" aria-hidden="true"></i>
+          <span>CSFloat — moje skiny</span>
+          <span class="arr">↗</span>
+        </a>
+      </div>
+    </aside>
+
+  </div>
+
+  <footer>
+    <span>© 2027 KristeeL</span>
+    <span>Wszystkie drogi prowadzą do KristeeLa</span>
+  </footer>
+
 </div>
 
 <script>
-    const themes = ['night-mode','morning-mode','day-mode','evening-mode'];
-    const labels = ['🌙 night','🌅 morning','☀️ day','🌇 evening'];
+  /* ================= KONFIG ================= */
+  const CHANNEL_ID = 'UCDzT2tRrZ4t9Brd5jvn6fFg'; // kanał @2KristeeL2
+  const LIMIT = 6;                                // ile kafelków pokazać
+  const CACHE_KEY = 'yt-feed-v1';
+  const CACHE_MS = 10 * 60 * 1000;                // 10 min
 
-    function setTheme(i){
-        document.body.className = themes[i];
-        document.querySelector('.theme-toggle').textContent = labels[i];
-        localStorage.setItem('themeIndex', i);
+  // Awaryjnie, gdy feed nie odpowie:
+  const FALLBACK = [
+    { id: 'kT6xTjqUBzw', title: 'Pierwszy edit' },
+    { id: 'W0ZDRQwchRw', title: 'GOLD GOLD GOLD' }
+  ];
+  /* ========================================== */
+
+  const box = document.getElementById('videos');
+
+  const esc = s => String(s).replace(/[&<>"']/g, c =>
+    ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  const thumb = id => `https://i.ytimg.com/vi/${id}/mqdefault.jpg`;
+
+  function ago(iso) {
+    if (!iso) return '';
+    const d = new Date(String(iso).replace(' ', 'T') + 'Z');
+    if (isNaN(d)) return '';
+    const min = Math.round((Date.now() - d) / 60000);
+    if (min < 60) return 'przed chwilą';
+    const h = Math.round(min / 60);
+    if (h < 24) return `${h} godz. temu`;
+    const days = Math.round(h / 24);
+    if (days === 1) return 'wczoraj';
+    if (days < 31) return `${days} dni temu`;
+    const mo = Math.round(days / 30);
+    if (mo < 12) return `${mo} mies. temu`;
+    return `${Math.round(mo / 12)} lat temu`;
+  }
+
+  const card = v => `
+    <a class="video" href="https://www.youtube.com/watch?v=${encodeURIComponent(v.id)}"
+       target="_blank" rel="noopener noreferrer">
+      <div class="thumb">
+        <span class="play"></span>
+        <img src="${thumb(v.id)}" alt="" loading="lazy" decoding="async"
+             onerror="this.remove()">
+      </div>
+      <div class="caption">
+        <strong>${esc(v.title)}</strong>
+        <div class="row"><span>YouTube</span><span>${ago(v.date)}</span></div>
+      </div>
+    </a>`;
+
+  function render(items, note) {
+    if (!items.length) {
+      document.getElementById('videos-section').hidden = true;
+      return;
+    }
+    box.innerHTML = items.slice(0, LIMIT).map(card).join('')
+      + (note ? `<p class="state">${esc(note)}</p>` : '');
+  }
+
+  function readCache() {
+    try {
+      const c = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
+      if (c && Array.isArray(c.items) && c.items.length) return c;
+    } catch (e) {}
+    return null;
+  }
+
+  async function load() {
+    const cache = readCache();
+    if (cache) render(cache.items);
+    if (cache && Date.now() - cache.t < CACHE_MS) return;
+
+    const feed = `https://www.youtube.com/feeds/videos.xml?channel_id=${CHANNEL_ID}`;
+    const url  = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(feed)}`;
+
+    try {
+      const res = await fetch(url, { cache: 'no-store' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const data = await res.json();
+      if (data.status !== 'ok' || !Array.isArray(data.items)) throw new Error('feed');
+
+      const items = data.items.map(it => ({
+        id: (/(?:v=|shorts\/|youtu\.be\/)([\w-]{11})/.exec(it.link) || [])[1],
+        title: it.title,
+        date: it.pubDate
+      })).filter(v => v.id);
+
+      if (!items.length) throw new Error('empty');
+
+      localStorage.setItem(CACHE_KEY, JSON.stringify({ t: Date.now(), items }));
+      render(items);
+    } catch (err) {
+      if (!cache) render(FALLBACK, 'Nie udało się pobrać kanału — pokazuję ostatnie zapisane filmy.');
+    }
+  }
+
+  load();
+
+  /* motyw */
+  const root = document.documentElement;
+  const btn  = document.getElementById('theme');
+  root.dataset.theme = localStorage.getItem('theme')
+    || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+
+  btn.addEventListener('click', () => {
+    const next = root.dataset.theme === 'light' ? 'dark' : 'light';
+    root.dataset.theme = next;
+    localStorage.setItem('theme', next);
+  });
+</script>
+
+<script>
+  /* ---------- tło: popiół unoszący się w powietrzu ---------- */
+  (function () {
+    const cv = document.getElementById('ash');
+    if (!cv || !cv.getContext) return;
+
+    const ctx = cv.getContext('2d');
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+
+    let w = 0, h = 0, dpr = 1;
+    let parts = [], raf = 0, last = 0, t = 0;
+    let color = [243, 243, 243];
+
+    function readColor() {
+      const hex = getComputedStyle(document.documentElement)
+        .getPropertyValue('--fg').trim();
+      const m = /^#?([0-9a-f]{6})$/i.exec(hex);
+      if (!m) return;
+      const n = parseInt(m[1], 16);
+      color = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
     }
 
-    function toggleTheme(){
-        let i = Number(localStorage.getItem('themeIndex')) || 0;
-        setTheme((i + 1) % themes.length);
+    function spawn(init) {
+      const up = Math.random() < 0.65;
+      return {
+        x: Math.random() * w,
+        y: init ? Math.random() * h : (up ? h + 20 + Math.random() * 60 : -20 - Math.random() * 60),
+        r: 0.55 + Math.random() * 1.45,
+        vy: 0.05 + Math.random() * 0.2,
+        vx: (Math.random() - 0.5) * 0.1,
+        a: 0.1 + Math.random() * 0.3,
+        ph: Math.random() * Math.PI * 2,
+        sp: 0.4 + Math.random() * 1.1,
+        dir: up ? -1 : 1
+      };
     }
 
-    setTheme(Number(localStorage.getItem('themeIndex')) || 0);
+    function resize() {
+      dpr = Math.min(2, window.devicePixelRatio || 1);
+      w = cv.clientWidth;
+      h = cv.clientHeight;
+      cv.width = Math.round(w * dpr);
+      cv.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const n = Math.max(14, Math.min(70, Math.round(w / 20)));
+      parts = [];
+      for (let i = 0; i < n; i++) parts.push(spawn(true));
+    }
+
+    function frame(now) {
+      raf = requestAnimationFrame(frame);
+
+      const dt = Math.min(48, now - last || 16);
+      last = now;
+      t += dt / 1000;
+      const k = dt / 16.67;
+
+      ctx.clearRect(0, 0, w, h);
+      const c = color;
+
+      for (let i = 0; i < parts.length; i++) {
+        const p = parts[i];
+
+        p.y += p.dir * p.vy * k * 1.05;
+        p.x += (p.vx + Math.sin(t * p.sp + p.ph) * 0.15) * k;
+
+        if (p.y < -30 || p.y > h + 30) {
+          parts[i] = spawn(false);
+          continue;
+        }
+        if (p.x < -30) p.x = w + 30;
+        if (p.x > w + 30) p.x = -30;
+
+        const edge = Math.min(1, Math.min(p.y, h - p.y) / (h * 0.25));
+        const alpha = p.a * edge * (0.55 + 0.45 * Math.sin(t * 1.7 * p.sp + p.ph));
+        if (alpha <= 0.012) continue;
+
+        ctx.beginPath();
+        ctx.fillStyle = 'rgba(' + c + ', ' + (alpha * 0.2).toFixed(3) + ')';
+        ctx.arc(p.x, p.y, p.r * 3, 0, 6.2832);
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.fillStyle = 'rgba(' + c + ', ' + alpha.toFixed(3) + ')';
+        ctx.arc(p.x, p.y, p.r, 0, 6.2832);
+        ctx.fill();
+      }
+    }
+
+    function start() {
+      if (raf || motion.matches) return;
+      last = performance.now();
+      raf = requestAnimationFrame(frame);
+    }
+
+    function stop() {
+      if (raf) cancelAnimationFrame(raf);
+      raf = 0;
+    }
+
+    readColor();
+    resize();
+    start();
+
+    let rt;
+    window.addEventListener('resize', () => {
+      clearTimeout(rt);
+      rt = setTimeout(resize, 150);
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      document.hidden ? stop() : start();
+    });
+
+    motion.addEventListener('change', () => {
+      if (motion.matches) { stop(); ctx.clearRect(0, 0, w, h); } else start();
+    });
+
+    document.getElementById('theme').addEventListener('click', () => setTimeout(readColor, 60));
+    matchMedia('(prefers-color-scheme: dark)')
+      .addEventListener('change', () => setTimeout(readColor, 60));
+  })();
 </script>
 
 </body>
